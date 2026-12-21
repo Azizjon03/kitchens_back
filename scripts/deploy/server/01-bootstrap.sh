@@ -98,13 +98,7 @@ if ! id "${DEPLOY_USER}" >/dev/null 2>&1; then
   adduser --disabled-password --gecos "" "${DEPLOY_USER}"
 fi
 usermod -aG www-data "${DEPLOY_USER}"
-# root'dagi SSH kalitini deploy'ga ham beramiz (parol bilan kirish kerak bo'lmasin)
-if [[ -f /root/.ssh/authorized_keys ]]; then
-  install -d -m 700 -o "${DEPLOY_USER}" -g "${DEPLOY_USER}" /home/${DEPLOY_USER}/.ssh
-  cp -n /root/.ssh/authorized_keys /home/${DEPLOY_USER}/.ssh/authorized_keys || true
-  chown "${DEPLOY_USER}:${DEPLOY_USER}" /home/${DEPLOY_USER}/.ssh/authorized_keys
-  chmod 600 /home/${DEPLOY_USER}/.ssh/authorized_keys
-fi
+# deploy'ga SSH orqali kirilmaydi: admin foydalanuvchi `sudo -iu deploy` bilan o'tadi.
 # deploy.sh faqat shu xizmatlarni parolsiz qayta yuklay oladi
 cat > /etc/sudoers.d/kitchens-deploy <<EOF
 ${DEPLOY_USER} ALL=(root) NOPASSWD: /usr/bin/systemctl reload php${PHP_V}-fpm, /usr/bin/systemctl restart kitchens-queue, /usr/bin/systemctl restart kitchens-reverb, /usr/bin/systemctl reload nginx
