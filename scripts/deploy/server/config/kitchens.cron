@@ -1,0 +1,9 @@
+# /etc/cron.d/kitchens — 04-services.sh o'rnatadi
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Laravel scheduler (telegram:health, print:health, kunlik hisobot, desktop:prune)
+* * * * * deploy cd /var/www/kitchens/backend && php artisan schedule:run >> /dev/null 2>&1
+
+# Har kuni 03:00 — baza va media zaxirasi
+0 3 * * * deploy /var/www/kitchens/scripts/deploy/server/backup.sh >> /var/backups/kitchens/backup.log 2>&1

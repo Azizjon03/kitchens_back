@@ -1,0 +1,20 @@
+# /etc/logrotate.d/kitchens — Laravel o'zi kunlik log yuritadi (LOG_STACK=daily, 14 kun).
+# Bu yerda PHP-FPM pool loglari va backup logi aylantiriladi.
+/var/log/php8.4-fpm-kitchens-*.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}
+
+/var/backups/kitchens/backup.log {
+    monthly
+    rotate 6
+    missingok
+    notifempty
+    compress
+    copytruncate
+}

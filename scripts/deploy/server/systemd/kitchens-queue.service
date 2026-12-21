@@ -1,0 +1,18 @@
+# Kitchens — queue worker (Telegram update'lari, bildirishnomalar). 04-services.sh o'rnatadi.
+[Unit]
+Description=Kitchens queue worker
+After=network.target postgresql.service redis-server.service
+Requires=redis-server.service
+
+[Service]
+User=deploy
+Group=www-data
+WorkingDirectory=/var/www/kitchens/backend
+ExecStart=/usr/bin/php artisan queue:work redis --sleep=1 --tries=5 --max-time=3600 --memory=192
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target
