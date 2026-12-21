@@ -27,37 +27,30 @@ Bitta domen hammasini xizmat qiladi: `https://DOMEN/` (landing, Laravel), `/logi
 
 1. **DNS:** domen provayderida `A` yozuvlari: `DOMEN → server IP` va `www.DOMEN → server IP`.
    Tekshirish: `dig +short DOMEN` server IP'ni ko'rsatishi kerak (tarqalishi 5 daqiqadan bir necha soatgacha).
-2. **SSH kalit bilan kirish.** Kompyuteringizda (Mac):
-   ```bash
-   ssh-keygen -t ed25519 -C "kitchens-server"     # kalit bo'lmasa
-   ssh-copy-id root@SERVER_IP                       # provayder bergan parol bir marta so'raladi
-   ssh root@SERVER_IP                               # endi parolsiz kirishi kerak
-   ```
+2. **SSH kalit bilan kirish.** Mac'dagi `~/.ssh/config` da `kitchens` alias (foydalanuvchi `administrator`,
+   provayder porti) sozlangan: `ssh kitchens` parolsiz kirishi kerak. Root buyruqlari `sudo` bilan bajariladi.
 
 ## 1. Skriptlarni serverga ko'chirish
 
 Repo private bo'lgani uchun avval skriptlarni kompyuteringizdan yuboramiz (Mac'da, repo papkasida):
 ```bash
-scp -r scripts/deploy/server root@SERVER_IP:/root/kitchens-server
+scp -r scripts/deploy/server kitchens:~/kitchens-server
 ```
 
-## 2. Tizimni tayyorlash (root)
+## 2. Tizimni tayyorlash (sudo)
 
 ```bash
-ssh root@SERVER_IP
-bash /root/kitchens-server/01-bootstrap.sh      # ~5-10 daqiqa
-bash /root/kitchens-server/02-database.sh
-cp -r /root/kitchens-server /home/deploy/ && chown -R deploy:deploy /home/deploy/kitchens-server
+ssh kitchens
+sudo bash ~/kitchens-server/01-bootstrap.sh      # ~5-10 daqiqa
+sudo bash ~/kitchens-server/02-database.sh
+sudo cp -r ~/kitchens-server /home/deploy/ && sudo chown -R deploy:deploy /home/deploy/kitchens-server
 ```
 `01` swap (2 GB), `deploy` foydalanuvchisi, UFW (faqat 22/80/443), fail2ban, PHP 8.4, Composer, Nginx,
 PostgreSQL, Redis, Node.js 22 va Certbot'ni o'rnatadi. `02` baza va foydalanuvchini tasodifiy parol bilan yaratadi.
 
-**SSH'ni mustahkamlash** (deploy bilan kalit orqali kira olishingizni tekshirgandan keyin!):
-```bash
-ssh deploy@SERVER_IP            # yangi oynada tekshiring
-sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/; s/^#\?PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
-sudo systemctl reload ssh
-```
+**SSH:** serverga faqat admin foydalanuvchi (masalan `administrator`, Mac'da `ssh kitchens` alias) kalit bilan kiradi.
+`deploy` foydalanuvchisiga SSH orqali kirilmaydi — undan `sudo -iu deploy` bilan foydalaniladi.
+Agar `sshd_config` da `AllowUsers` bo'lsa, `deploy` ni unga qo'shmang.
 
 ## 3. GitHub deploy kaliti
 
@@ -85,7 +78,7 @@ Oxirida **super admin paroli bir marta ekranga chiqadi** — darhol parol meneje
 
 ```bash
 exit   # deploy'dan chiqish
-DOMAIN=kitchens.uz EMAIL=sizning@pochta.uz bash /var/www/kitchens/scripts/deploy/server/04-services.sh
+sudo DOMAIN=kitchens.uz EMAIL=sizning@pochta.uz bash /var/www/kitchens/scripts/deploy/server/04-services.sh
 ```
 Sertifikat olinadi (avtomatik yangilanadi), Nginx sozlanadi, `kitchens-queue` va `kitchens-reverb` ishga tushadi,
 cron (scheduler + backup), logrotate va journald chegarasi o'rnatiladi. `www` uchun DNS yozuvi bo'lmasa: `WITH_WWW=0`.
@@ -109,8 +102,8 @@ Restoran botlari: `php artisan telegram:setup <slug>`.
 ## Yangilash (har safar yangi kod chiqqanda)
 
 ```bash
-ssh deploy@SERVER_IP
-bash /var/www/kitchens/scripts/deploy/server/deploy.sh
+ssh kitchens
+sudo -iu deploy bash /var/www/kitchens/scripts/deploy/server/deploy.sh
 ```
 `git pull` → `composer install` → `migrate --force` → kesh → frontend build (faqat `frontend/` o'zgargan bo'lsa,
 eski chunk'lar saqlanadi) → PHP-FPM reload, queue va Reverb restart → `/up` tekshiruvi.
@@ -124,7 +117,7 @@ eski chunk'lar saqlanadi) → PHP-FPM reload, queue va Reverb restart → `/up` 
 - Qo'lda: `bash /var/www/kitchens/scripts/deploy/server/backup.sh`
 - Tiklash: `backup.sh` boshidagi izohga qarang.
 - **Serverdan tashqariga nusxa (tavsiya):** zaxira shu diskda turadi. Kompyuteringizdan vaqti-vaqti bilan:
-  `rsync -avz deploy@SERVER_IP:/var/backups/kitchens/ ~/kitchens-backups/`
+  `rsync -avz --rsync-path="sudo rsync" kitchens:/var/backups/kitchens/ ~/kitchens-backups/`
   yoki provayderning snapshot/backup xizmatini yoqing. (S3/Backblaze'ga avtomatik yuborishni keyin qo'shish mumkin.)
 
 ## Loglar
