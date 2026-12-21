@@ -83,6 +83,25 @@ sudo DOMAIN=kitchens.uz EMAIL=sizning@pochta.uz bash /var/www/kitchens/scripts/d
 Sertifikat olinadi (avtomatik yangilanadi), Nginx sozlanadi, `kitchens-queue` va `kitchens-reverb` ishga tushadi,
 cron (scheduler + backup), logrotate va journald chegarasi o'rnatiladi. `www` uchun DNS yozuvi bo'lmasa: `WITH_WWW=0`.
 
+### 5b. Cloudflare Tunnel (server provayder NAT ortida bo'lsa)
+
+80/443 portlari serverga yo'naltirilmagan bo'lsa (masalan, faqat SSH porti forward qilingan),
+domen Cloudflare'da bo'lsa, tunnel ishlatiladi: server Cloudflare'ga o'zi ulanadi, kiruvchi port kerak emas.
+
+1. Cloudflare → **Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared**, nom: `kitchens`.
+2. **Debian, 64-bit** ni tanlang. Panel ko'rsatgan buyruqlarni (ichida **token** bor — bu sir, chatga yubormang)
+   serverda o'zingiz ishga tushiring: `ssh -t kitchens`, so'ng buyruqlar oldiga `sudo`.
+   Tekshirish: `systemctl status cloudflared` → active, panelda tunnel **HEALTHY**.
+3. **Public Hostname** qo'shing: `kitchens.uz` → `HTTP` → `127.0.0.1:80`; xuddi shunday `www.kitchens.uz`.
+   Agar shu nomga eski A/CNAME yozuv bo'lsa, avval DNS bo'limida o'chiring.
+4. Nginx va xizmatlar (certbot va EMAIL kerak emas, SSL'ni Cloudflare beradi):
+   ```bash
+   sudo DOMAIN=kitchens.uz TUNNEL=1 bash /var/www/kitchens/scripts/deploy/server/04-services.sh
+   ```
+   Nginx faqat `127.0.0.1:80` da tinglaydi (`nginx/kitchens-tunnel.conf`), haqiqiy mijoz IP'si
+   `CF-Connecting-IP` sarlavhasidan olinadi. WebSocket (`/app/`) tunnel orqali ishlaydi.
+   Tunnel ishlagach, UFW'dagi 80/443 qoidalarini yopib qo'yish ham mumkin (`ufw delete allow 'Nginx Full'`).
+
 ## 6. Tekshirish
 
 ```bash
