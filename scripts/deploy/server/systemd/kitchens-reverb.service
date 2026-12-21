@@ -1,0 +1,17 @@
+# Kitchens — Laravel Reverb WebSocket serveri (KDS, ofitsiant ekrani). 04-services.sh o'rnatadi.
+# Faqat 127.0.0.1:8080 da tinglaydi; tashqaridan nginx /app/ orqali.
+[Unit]
+Description=Kitchens Reverb WebSocket server
+After=network.target redis-server.service
+
+[Service]
+User=deploy
+Group=www-data
+WorkingDirectory=/var/www/kitchens/backend
+ExecStart=/usr/bin/php artisan reverb:start --host=127.0.0.1 --port=8080
+Restart=always
+RestartSec=3
+LimitNOFILE=10000
+
+[Install]
+WantedBy=multi-user.target

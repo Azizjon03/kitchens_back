@@ -1,6 +1,6 @@
 # SEO (#27) — merge'dan keyingi qadamlar
 
-1. **nginx** — `nginx-seo.conf` dagi ikki o'zgarish (`/`, `/ru`, `/sitemap.xml`, `/r/*` → Laravel; `www` → 301).
+1. **nginx** — `server/nginx/kitchens.conf` ichida allaqachon bor (`/`, `/ru`, `/sitemap.xml`, `/r/*` → Laravel; `www` → 301).
 2. **.env** (ixtiyoriy, bo'lsa landing'da chiqadi):
    ```
    PLATFORM_CONTACT_PHONE=+998...
