@@ -24,7 +24,8 @@ if [[ "${TUNNEL}" == "1" ]]; then
   echo "==> Nginx: Cloudflare Tunnel rejimi (faqat 127.0.0.1:80, certbot yo'q)"
   sed "s/__DOMAIN__/${DOMAIN}/g" "${SCRIPT_DIR}/nginx/kitchens-tunnel.conf" > /etc/nginx/sites-available/kitchens
   ln -sf /etc/nginx/sites-available/kitchens /etc/nginx/sites-enabled/kitchens
-  nginx -t && systemctl reload nginx
+  # reload emas, restart: eski jarayon 0.0.0.0:80 ni band qilib turadi va 127.0.0.1:80 ga bind bo'lmaydi
+  nginx -t && systemctl restart nginx
 else
   CERT_ARGS=(-d "${DOMAIN}")
   [[ "${WITH_WWW}" == "1" ]] && CERT_ARGS+=(-d "www.${DOMAIN}")
